@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 및 디지털 활용 선도학교 상반기 평가회 경품 추첨</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    font-family: "Malgun Gothic", "Pretendard", "Apple SD Gothic Neo", sans-serif;
+    background: radial-gradient(circle at 50% -10%, #f3ffe9 0%, #e0f7d9 40%, #cdf0c8 75%, #bdeab8 100%);
+    color: #14532d;
+    overflow-x: hidden;
+  }
+  .clover-field {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .clover-field span {
+    position: absolute;
+    font-size: 34px;
+    opacity: 0.35;
+    animation: float 7s ease-in-out infinite;
+    filter: drop-shadow(0 2px 4px rgba(22,101,52,0.25));
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-22px) rotate(12deg); }
+  }
+  .wrap {
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 32px 16px 60px;
+    position: relative;
+    z-index: 1;
+  }
+  h1 {
+    text-align: center;
+    font-size: clamp(20px, 3.4vw, 34px);
+    margin: 8px 0 4px;
+    letter-spacing: -0.5px;
+    color: #15803d;
+    text-shadow: 0 2px 10px rgba(74,222,128,0.35);
+  }
+  .subtitle {
+    color: #4d7c0f;
+    font-size: 15px;
+    margin-bottom: 28px;
+    letter-spacing: 1px;
+    font-weight: 600;
+  }
+  .stage {
+    width: min(520px, 92vw);
+    aspect-ratio: 1.4 / 1;
+    background: linear-gradient(160deg, #ffffff 0%, #f0fdf4 100%);
+    border: 3px solid #4ade80;
+    border-radius: 28px;
+    box-shadow: 0 12px 40px rgba(74,222,128,0.3), inset 0 0 40px rgba(74,222,128,0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    margin-bottom: 26px;
+  }
+  .stage::before {
+    content: "";
+    position: absolute;
+    inset: 10px;
+    border: 1px dashed rgba(74,222,128,0.45);
+    border-radius: 20px;
+    pointer-events: none;
+  }
+  .stage::after {
+    content: "🍀";
+    position: absolute;
+    top: -22px;
+    right: 28px;
+    font-size: 44px;
+    transform: rotate(12deg);
+    filter: drop-shadow(0 4px 8px rgba(22,101,52,0.3));
+  }
+  #display {
+    font-size: clamp(90px, 18vw, 160px);
+    font-weight: 800;
+    color: #ca8a04;
+    text-shadow: 0 0 30px rgba(250,204,21,0.55), 0 4px 0 rgba(21,128,61,0.15);
+    transition: transform 0.08s ease;
+    min-width: 2ch;
+    text-align: center;
+  }
+  #display.spinning { color: #16a34a; text-shadow: 0 0 20px rgba(74,222,128,0.5); }
+  #display.win { animation: pop 0.5s ease; }
+  @keyframes pop {
+    0% { transform: scale(0.4) rotate(-8deg); opacity: 0; }
+    60% { transform: scale(1.15) rotate(4deg); opacity: 1; }
+    100% { transform: scale(1) rotate(0deg); }
+  }
+  .controls {
+    display: flex;
+    gap: 14px;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  button {
+    font-size: 18px;
+    font-weight: 700;
+    padding: 14px 34px;
+    border-radius: 14px;
+    border: none;
+    cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+  }
+  button:active { transform: scale(0.96); }
+  #drawBtn {
+    background: linear-gradient(135deg, #4ade80, #16a34a);
+    color: #f0fdf4;
+    box-shadow: 0 6px 18px rgba(22,163,74,0.4);
+  }
+  #drawBtn:disabled {
+    background: #d1d5db;
+    color: #9ca3af;
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+  #resetBtn {
+    background: transparent;
+    color: #ca8a04;
+    border: 2px solid #ca8a04;
+    padding: 12px 26px;
+  }
+  .info {
+    color: #3f6212;
+    font-size: 15px;
+    margin-bottom: 18px;
+  }
+  .info b { color: #16a34a; font-size: 17px; }
+  .history-title {
+    font-size: 16px;
+    color: #4d7c0f;
+    margin-bottom: 10px;
+  }
+  #history {
+    width: min(760px, 94vw);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+  }
+  .chip {
+    background: #f0fdf4;
+    border: 1px solid #86efac;
+    color: #a16207;
+    font-weight: 700;
+    font-size: 16px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    animation: fadein 0.3s ease;
+  }
+  @keyframes fadein {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .empty-msg { color: #86a06b; font-size: 14px; }
+
+  #confetti-canvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 50;
+  }
+</style>
+</head>
+<body>
+<canvas id="confetti-canvas"></canvas>
+<div class="clover-field">
+  <span style="top:8%; left:6%; animation-delay:0s;">🍀</span>
+  <span style="top:18%; left:88%; animation-delay:1.2s;">🍀</span>
+  <span style="top:70%; left:4%; animation-delay:2.1s;">🍀</span>
+  <span style="top:80%; left:92%; animation-delay:0.6s;">🍀</span>
+  <span style="top:42%; left:2%; animation-delay:3s; font-size:24px;">🍀</span>
+  <span style="top:55%; left:95%; animation-delay:1.7s; font-size:24px;">🍀</span>
+  <span style="top:3%; left:45%; animation-delay:2.6s; font-size:22px;">🍀</span>
+  <span style="top:90%; left:50%; animation-delay:0.9s; font-size:22px;">🍀</span>
+</div>
+<div class="wrap">
+  <h1>AI 및 디지털 활용 선도학교<br>상반기 평가회 경품 추첨</h1>
+  <div class="subtitle">🍀 1번 ~ 60번 🍀</div>
+
+  <div class="stage">
+    <div id="display">?</div>
+  </div>
+
+  <div class="controls">
+    <button id="drawBtn">🍀 추첨하기</button>
+    <button id="resetBtn">초기화</button>
+  </div>
+
+  <div class="info">남은 번호 <b id="remainCount">60</b>개 / 뽑힌 번호 <b id="drawnCount">0</b>개</div>
+
+  <div class="history-title">당첨 번호 기록</div>
+  <div id="history"><span class="empty-msg">아직 뽑힌 번호가 없습니다.</span></div>
+</div>
+
+<script>
+(function () {
+  const TOTAL = 60;
+  let pool = [];
+  let drawnHistory = [];
+  let spinning = false;
+
+  const display = document.getElementById('display');
+  const drawBtn = document.getElementById('drawBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const remainCountEl = document.getElementById('remainCount');
+  const drawnCountEl = document.getElementById('drawnCount');
+  const historyEl = document.getElementById('history');
+
+  function resetPool() {
+    pool = [];
+    for (let i = 1; i <= TOTAL; i++) pool.push(i);
+    drawnHistory = [];
+    display.textContent = '?';
+    display.classList.remove('win', 'spinning');
+    updateInfo();
+    renderHistory();
+    drawBtn.disabled = false;
+    drawBtn.textContent = '🍀 추첨하기';
+  }
+
+  function updateInfo() {
+    remainCountEl.textContent = pool.length;
+    drawnCountEl.textContent = drawnHistory.length;
+  }
+
+  function renderHistory() {
+    if (drawnHistory.length === 0) {
+      historyEl.innerHTML = '<span class="empty-msg">아직 뽑힌 번호가 없습니다.</span>';
+      return;
+    }
+    historyEl.innerHTML = drawnHistory
+      .map((n, idx) => `<span class="chip">${idx + 1}차 · ${n}번</span>`)
+      .join('');
+  }
+
+  function draw() {
+    if (spinning || pool.length === 0) return;
+    spinning = true;
+    drawBtn.disabled = true;
+    display.classList.remove('win');
+    display.classList.add('spinning');
+
+    const spinDuration = 1600;
+    const intervalTime = 60;
+    let elapsed = 0;
+
+    const spinTimer = setInterval(() => {
+      const randIdx = Math.floor(Math.random() * pool.length);
+      display.textContent = pool[randIdx];
+      elapsed += intervalTime;
+      if (elapsed >= spinDuration) {
+        clearInterval(spinTimer);
+        finalizeDraw();
+      }
+    }, intervalTime);
+  }
+
+  function finalizeDraw() {
+    const idx = Math.floor(Math.random() * pool.length);
+    const winner = pool.splice(idx, 1)[0];
+    drawnHistory.push(winner);
+
+    display.textContent = winner;
+    display.classList.remove('spinning');
+    display.classList.add('win');
+
+    updateInfo();
+    renderHistory();
+    fireConfetti();
+
+    spinning = false;
+    if (pool.length === 0) {
+      drawBtn.disabled = true;
+      drawBtn.textContent = '모든 번호 추첨 완료';
+    } else {
+      drawBtn.disabled = false;
+    }
+  }
+
+  drawBtn.addEventListener('click', draw);
+  resetBtn.addEventListener('click', () => {
+    if (drawnHistory.length > 0) {
+      const ok = confirm('지금까지의 추첨 기록이 모두 초기화됩니다. 계속할까요?');
+      if (!ok) return;
+    }
+    resetPool();
+  });
+
+  // --- lightweight confetti ---
+  const canvas = document.getElementById('confetti-canvas');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+  let confettiRunning = false;
+
+  function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  const colors = ['#4ade80', '#16a34a', '#facc15', '#ca8a04', '#bbf7d0', '#fde68a'];
+
+  function fireConfetti() {
+    const count = 140;
+    for (let i = 0; i < count; i++) {
+      particles.push({
+        x: canvas.width / 2 + (Math.random() - 0.5) * 200,
+        y: canvas.height * 0.35,
+        vx: (Math.random() - 0.5) * 10,
+        vy: Math.random() * -8 - 4,
+        size: Math.random() * 6 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rotation: Math.random() * 360,
+        vr: (Math.random() - 0.5) * 12,
+        gravity: 0.25 + Math.random() * 0.15,
+        life: 0
+      });
+    }
+    if (!confettiRunning) {
+      confettiRunning = true;
+      requestAnimationFrame(animateConfetti);
+    }
+  }
+
+  function animateConfetti() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => {
+      p.vy += p.gravity;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rotation += p.vr;
+      p.life++;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate((p.rotation * Math.PI) / 180);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+      ctx.restore();
+    });
+    particles = particles.filter(p => p.y < canvas.height + 40 && p.life < 260);
+    if (particles.length > 0) {
+      requestAnimationFrame(animateConfetti);
+    } else {
+      confettiRunning = false;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+  }
+
+  resetPool();
+})();
+</script>
+</body>
+</html>
